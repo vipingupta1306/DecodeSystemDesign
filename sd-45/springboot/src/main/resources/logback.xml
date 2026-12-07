@@ -1,0 +1,7 @@
+<configuration>
+  <appender name="OUT" class="ch.qos.logback.core.ConsoleAppender"><encoder><pattern>%msg%n</pattern></encoder></appender>
+  <logger name="kafka" level="OFF"/>
+  <logger name="org.apache.kafka" level="OFF"/>
+  <logger name="state.change.logger" level="OFF"/>
+  <root level="WARN"><appender-ref ref="OUT"/></root>
+</configuration>

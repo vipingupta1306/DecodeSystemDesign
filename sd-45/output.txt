@@ -1,0 +1,26 @@
+PRODUCER 5 order-placed events sent for Rahul (idempotent producer, acks=all). Correct total: 500 points
+PROBLEM  at-most-once (commit first, then work), crash on order-2003:
+   [loyalty-at-most-once] order-2001 +100 points
+   [loyalty-at-most-once] order-2002 +100 points
+   [loyalty-at-most-once] *** CRASH while handling order-2003 (offset already committed) ***
+   [loyalty-at-most-once] order-2004 +100 points
+   [loyalty-at-most-once] order-2005 +100 points
+PROBLEM  Rahul got 400 points -> order-2003 LOST
+PROBLEM  at-least-once (work first, then commit), crash on order-2003:
+   [loyalty-at-least-once] order-2001 +100 points
+   [loyalty-at-least-once] order-2002 +100 points
+   [loyalty-at-least-once] order-2003 +100 points
+   [loyalty-at-least-once] *** CRASH while handling order-2003 (points given, offset not committed) ***
+   [loyalty-at-least-once] order-2003 +100 points
+   [loyalty-at-least-once] order-2004 +100 points
+   [loyalty-at-least-once] order-2005 +100 points
+PROBLEM  Rahul got 600 points -> order-2003 counted TWICE
+SOLUTION at-least-once + idempotent consumer, same crash on order-2003:
+   [loyalty-service] order-2001 +100 points
+   [loyalty-service] order-2002 +100 points
+   [loyalty-service] order-2003 +100 points
+   [loyalty-service] *** CRASH after the work, before the ack: Kafka will deliver order-2003 again ***
+   [loyalty-service] order-2003 already handled, skipped (duplicate)
+   [loyalty-service] order-2004 +100 points
+   [loyalty-service] order-2005 +100 points
+SOLUTION Rahul got 500 points -> every order counted exactly once
