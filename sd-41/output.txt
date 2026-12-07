@@ -1,0 +1,10 @@
+PROBLEM  team A takes the database-row lock, then its service crashes (never unlocks)
+PROBLEM  3 waiters asked the database 61 times in 2 seconds and the lock is still stuck
+PROBLEM  with 40 services polling every 100 ms: 400 queries per second just to ask 'is it free yet?'
+SOLUTION ZooKeeper ensemble: 3 servers, majority 2
+SOLUTION service-A holds the lock, fencing token 0
+SOLUTION waiting line (each node is ephemeral, each waiter watches only the node before it): [lock-0000000000, lock-0000000001, lock-0000000002]
+SOLUTION service-A crashes without unlocking (session ends)
+SOLUTION service-B holds the lock, fencing token 1 (higher than the previous holder)
+SOLUTION service-B got the lock 320 ms after the crash, nobody polled
+SOLUTION service-C holds the lock, fencing token 2 (higher than the previous holder)
