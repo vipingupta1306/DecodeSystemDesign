@@ -1,0 +1,11 @@
+PROBLEM  worker-A: got the lock = true
+PROBLEM  worker-B: got the lock = true (A's lock expired)
+PROBLEM  worker-A wakes up, still thinks it holds the lock, writes
+PROBLEM  settlement written 2 times -> merchants paid twice: [worker-B: settlement for 1,200 merchants, worker-A: settlement for 1,200 merchants]
+SOLUTION worker-A: got the lock, fencing token 1
+SOLUTION worker-A: paused for 3500 ms (GC pause)
+SOLUTION worker-B: got the lock, fencing token 2
+SOLUTION worker-B: write accepted
+SOLUTION store: REJECTED worker-A with token 1 (already saw token 2)
+SOLUTION worker-A: write rejected, I am an old lock holder, stop
+SOLUTION settlement written 1 time: [worker-B token 2: settlement for 1,200 merchants]

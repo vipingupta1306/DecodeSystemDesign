@@ -1,0 +1,13 @@
+# Production Redisson config (not used by the demo). Use Sentinel or Cluster, never one Redis node.
+sentinelServersConfig:
+  masterName: "payments-master"
+  sentinelAddresses:
+    - "redis://sentinel1:26379"
+    - "redis://sentinel2:26379"
+    - "redis://sentinel3:26379"
+  retryAttempts: 3
+  retryInterval: 1500
+  timeout: 3000
+# Watchdog: used only when you call lock.lock() with NO lease time. It keeps extending the lock
+# while the JVM is alive. It cannot help during a GC pause (the whole JVM is frozen), so the fencing token is still needed.
+lockWatchdogTimeout: 30000
