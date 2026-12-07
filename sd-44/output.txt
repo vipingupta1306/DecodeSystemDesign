@@ -1,0 +1,9 @@
+PROBLEM  Pay tapped twice:       gateway charges = 2, Rahul paid 40000
+PROBLEM  response lost (timeout), app retries ...
+PROBLEM  lost response + retry:  gateway charges = 2, Rahul paid 40000
+SOLUTION Pay tapped twice:       answers = 201 | 409 {"error":"same payment is in progress, retry in a moment"}
+SOLUTION                         gateway charges = 1, Rahul paid 20000
+SOLUTION response lost (timeout), app retries with the same key ...
+SOLUTION retry answer:           201 {"paymentId":"pay_1","status":"PAID"} (Idempotent-Replayed: true)
+SOLUTION lost response + retry:  gateway charges = 1, Rahul paid 20000
+SOLUTION same key, new amount:   422 {"error":"key reused with a different request"}
