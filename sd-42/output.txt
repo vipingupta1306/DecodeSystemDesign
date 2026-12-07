@@ -1,0 +1,10 @@
+START    Rahul 10000, ShopKart 0 (total 10000)
+PROBLEM  two local transactions, crash in the middle: app crashed between debit and credit
+PROBLEM  Rahul 5000, ShopKart 0 (total 5000)  -> 5000 vanished
+SOLUTION 2PC, same crash: app crashed between debit and credit -> both rolled back
+SOLUTION Rahul 10000, ShopKart 0 (total 10000)  -> nothing lost
+SOLUTION 2PC, no crash: prepare on both, commit on both -> Rahul 5000, ShopKart 5000 (total 10000)
+PROBLEM  coordinator crashed after prepare: Rahul's row is locked, waiting for a decision
+PROBLEM  another request on the same row: BLOCKED (lock timeout) -> every payment for Rahul waits
+SOLUTION recovery finds 1 in-doubt transaction(s): transfer-9001
+SOLUTION decision applied, lock released, balance now 5001
