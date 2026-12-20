@@ -1,0 +1,20 @@
+PROBLEM  checkout calls the slow email provider directly:
+   order-3001 checkout took 2,000 ms (customer waited for the email)
+   order-3002 checkout took 2,000 ms (customer waited for the email)
+   order-3003 checkout took 2,000 ms (customer waited for the email)
+PROBLEM  3 customers waited 6,000 ms in total, only for emails
+PROBLEM  autoAck worker took order-3002 and crashed before sending. Messages left in queue: 0 -> email LOST
+SOLUTION checkout only puts a message in the queue (publisher confirm), then returns:
+   order-3001 checkout took 3 ms
+   order-3002 checkout took 1 ms
+   order-3003 checkout took 1 ms
+   order-3004 checkout took 1 ms
+   order-3005 checkout took 4 ms
+SOLUTION 2 email workers start (manual ack after the email is sent):
+   [worker-2] order-3002 email sent, ack
+   [worker-1] order-3001 email sent, ack
+   [worker-1] took order-3003 ... *** CRASH before the ack ***
+   [worker-2] order-3004 email sent, ack
+   [worker-3] order-3003 email sent, ack (redelivered by the broker)
+   [worker-2] order-3005 email sent, ack
+SOLUTION emails sent: 5 of 5, each once: true

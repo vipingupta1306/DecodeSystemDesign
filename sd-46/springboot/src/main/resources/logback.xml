@@ -1,0 +1,10 @@
+<configuration>
+  <appender name="OUT" class="ch.qos.logback.core.ConsoleAppender">
+    <encoder><pattern>%msg%n</pattern></encoder>
+  </appender>
+  <!-- keep the demo output clean: the in-process broker logs a lot at INFO -->
+  <logger name="qpid" level="OFF"/>
+  <logger name="org.apache.qpid" level="OFF"/>
+  <logger name="org.springframework.amqp" level="OFF"/>
+  <root level="WARN"><appender-ref ref="OUT"/></root>
+</configuration>

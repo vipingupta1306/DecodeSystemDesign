@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>3.3.5</version>
+  </parent>
+  <groupId>com.decode</groupId>
+  <artifactId>order-email</artifactId>
+  <version>1.0</version>
+  <properties>
+    <java.version>17</java.version>
+    <qpid.version>9.2.1</qpid.version>
+  </properties>
+  <dependencies>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-amqp</artifactId></dependency>
+    <!-- only for the demo: an AMQP 0-9-1 broker (the RabbitMQ protocol) inside this process.
+         In production: a real RabbitMQ server (docker run -p 5672:5672 rabbitmq:4) -->
+    <dependency><groupId>org.apache.qpid</groupId><artifactId>qpid-broker-core</artifactId><version>${qpid.version}</version></dependency>
+    <dependency><groupId>org.apache.qpid</groupId><artifactId>qpid-broker-plugins-amqp-0-8-protocol</artifactId><version>${qpid.version}</version></dependency>
+    <dependency><groupId>org.apache.qpid</groupId><artifactId>qpid-broker-plugins-memory-store</artifactId><version>${qpid.version}</version></dependency>
+  </dependencies>
+  <build><plugins><plugin>
+    <groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId>
+  </plugin></plugins></build>
+</project>
