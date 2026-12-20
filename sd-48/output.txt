@@ -1,0 +1,21 @@
+WRITE    order-6001 saved at offset 0 (acks=all: leader + in-sync copies have it)
+WRITE    order-6002 saved at offset 1 (acks=all: leader + in-sync copies have it)
+WRITE    order-6003 saved at offset 2 (acks=all: leader + in-sync copies have it)
+WRITE    order-6004 saved at offset 3 (acks=all: leader + in-sync copies have it)
+WRITE    order-6005 saved at offset 4 (acks=all: leader + in-sync copies have it)
+PROBLEM  orders-risky: copies on [1], in-sync (ISR) [1], leader broker 1, high watermark 5
+SOLUTION orders: copies on [1, 2, 0], in-sync (ISR) [1, 2, 0], leader broker 1, high watermark 5
+   [warehouse] offset 0 order-6001 packed
+   [warehouse] offset 1 order-6002 packed
+   [warehouse] offset 2 order-6003 packed
+   [warehouse] committed offset 3 (next order to read), then the warehouse service restarts
+CRASH    *** broker 1 dies (it was the leader of both topics) ***
+PROBLEM  orders-risky: copies on [1], in-sync (ISR) [1], leader NONE (offline), high watermark -
+PROBLEM  orders-risky: 0 of 5 orders readable. With broker 1's disk gone, they are LOST
+SOLUTION orders: copies on [1, 2, 0], in-sync (ISR) [2, 0], leader broker 2, high watermark 5
+   [warehouse] offset 3 order-6004 packed (continued after the broker died)
+   [warehouse] offset 4 order-6005 packed (continued after the broker died)
+SOLUTION warehouse read 2 remaining orders, none lost, none repeated
+CRASH    *** broker 2 also dies: only 1 in-sync copy left ***
+SOLUTION orders: copies on [1, 2, 0], in-sync (ISR) [0], leader broker 0, high watermark 5
+SOLUTION order-6006 REFUSED: in-sync copies 1, below min.insync.replicas=2. Kafka will not say "saved" (producer gave up after retries: TimeoutException)
