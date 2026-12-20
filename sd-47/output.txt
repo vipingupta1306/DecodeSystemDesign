@@ -1,0 +1,15 @@
+PROBLEM  10 orders published, 5 services in ONE group (like one queue):
+   email      received  4 of 10
+   loyalty    received  0 of 10
+   warehouse  received  2 of 10
+   analytics  received  1 of 10
+   fraud      received  3 of 10
+PROBLEM  each order reached only 1 service: 10 deliveries instead of 50
+SOLUTION 10 orders published ONCE to topic order-placed, each service has its own group id:
+   email      received 10 of 10
+   loyalty    received 10 of 10
+   warehouse  received 10 of 10
+   analytics  received 10 of 10
+   fraud      received 10 of 10
+SOLUTION 50 deliveries: every service got every order
+SOLUTION new recommendation service subscribed later, no change in the order service: received 10 of 10 old orders (auto-offset-reset=earliest)
